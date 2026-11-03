@@ -106,7 +106,7 @@
         const MAP_FACTOR = 0.55;
         const BATCH_EXTRA = 5;                  // per further card in one release
 
-        const LABELS = ['LANES', 'TOLLS', 'CAMERAS', 'SHIFTS', 'INCIDENTS', 'REPORTS'];
+        const LABELS = ['LANES', 'TOLLS', 'CAMERAS', 'DUTY', 'INCIDENTS', 'REPORTS'];
         const POS = ['top left', 'top middle', 'top right', 'bottom left', 'bottom middle', 'bottom right'];
         const SHIFT_NAMES = ['DAY', 'NIGHT', 'WEEKEND'];
         const FALL_ORDER = ['WEEKEND', 'NIGHT', 'DAY'];
@@ -116,19 +116,19 @@
         // the card is dealt.
         const CARD_DEFS = [
             { id: 1, kind: 'rename', slots: [1], newLabel: 'FARES', text: 'Call the {a} tab Fares, like the invoices do.' },
-            { id: 2, kind: 'rename', slots: [4], newLabel: 'EVENTS', text: '{a} is too strong a word for a stopped lorry. Call them Events.' },
+            { id: 2, kind: 'rename', slots: [4], newLabel: 'EVENTS', text: 'Nobody here says {a}. Call them Events.' },
             { id: 3, kind: 'move', slots: [2, 5], newLabel: null, text: 'Put {a} where {b} is. The night shift looks at it first.' },
             { id: 4, kind: 'move', slots: [3, 0], newLabel: null, text: '{a} should be the first thing on the screen, not the fourth.' },
             { id: 5, kind: 'merge', slots: [0, 4], newLabel: 'TRAFFIC', text: '{a} and {b} are the same thing to us. One tab: Traffic.' },
-            { id: 6, kind: 'merge', slots: [1, 5], newLabel: 'REVENUE', text: 'The only report we read is the toll one. Merge {a} and {b} into Revenue.' },
-            { id: 7, kind: 'remove', slots: [2], newLabel: null, text: 'We have a wall of monitors for {a}. Take the tab off.' },
-            { id: 8, kind: 'remove', slots: [5], newLabel: null, text: 'Nobody opens {a}; the export does it. Remove it.' },
-            { id: 9, kind: 'rename', slots: [0], newLabel: 'CARRIAGEWAYS', text: 'The engineers say carriageways, not {a}.' },
-            { id: 10, kind: 'rename', slots: [3], newLabel: 'ROSTER', text: 'HR calls it the roster. Can {a} say the same.' },
+            { id: 6, kind: 'merge', slots: [1, 5], newLabel: 'REVENUE', text: 'We read {a} and {b} together at month end. One tab: Revenue.' },
+            { id: 7, kind: 'remove', slots: [2], newLabel: null, text: '{a} is on the wall of monitors already. Take the tab off.' },
+            { id: 8, kind: 'remove', slots: [5], newLabel: null, text: 'Nobody opens {a} any more. Remove it.' },
+            { id: 9, kind: 'rename', slots: [0], newLabel: 'CARRIAGEWAYS', text: 'The engineers call {a} the carriageways. Use their word.' },
+            { id: 10, kind: 'rename', slots: [3], newLabel: 'ROSTER', text: 'HR calls {a} the roster. Can the screen say the same.' },
             { id: 11, kind: 'move', slots: [4, 1], newLabel: null, text: 'When something happens we look at {a} and {b} together. Put them side by side.' },
             { id: 12, kind: 'merge', slots: [3, 4], newLabel: 'OPERATIONS', text: 'Who was on duty when it happened: one tab for {a} and {b}, Operations.' },
             { id: 13, kind: 'remove', slots: [1], newLabel: null, text: '{a} moved to the new free-flow system. The tab can go.' },
-            { id: 14, kind: 'rename', slots: [5], newLabel: 'EXPORTS', text: 'They are exports, not {a}. Rename it.' }
+            { id: 14, kind: 'rename', slots: [5], newLabel: 'EXPORTS', text: 'What {a} gives us is an export. Call the tab Exports.' }
         ];
 
         const C_BG = '#0a0a0a';
@@ -160,6 +160,7 @@
         let busy = null;                        // { kind, t, T }
         let batch = [];                         // [{ def, heldT }]
         let nextCardIn = 0;
+        let deckEmpty = false;                  // the client ran out of requests before the session ended
 
         let dizziness = 0;
         let maxDizzy = 0;
@@ -246,7 +247,7 @@
 
         function spawnCard() {
             const valid = validCards();
-            if (!valid.length) { showFeedback('Nothing left to change.', C_DARK); endGame(true); return; }
+            if (!valid.length) { deckEmpty = true; endGame(true); return; }
             const progress = clamp(elapsed / SESSION_MS, 0, 1);
             // the first card is the small rename, the second the move; then the client decides
             const wantId = dealt === 0 ? 1 : dealt === 1 ? 3 : 0;
@@ -360,30 +361,30 @@
         }
 
         function ship() {
-            if (!card) { showFeedback('Nothing to ship. The client is writing.', C_DARK); return; }
             if (busy) { stillBusy(); return; }
+            if (!card) { showFeedback('Nothing to ship. The client is writing.', C_DARK); return; }
             card.taken = true;
             busy = { kind: 'ship', t: SHIP_MS, T: SHIP_MS };
         }
 
         function shipWithMap() {
-            if (!card) { showFeedback('Nothing to ship. The client is writing.', C_DARK); return; }
             if (busy) { stillBusy(); return; }
+            if (!card) { showFeedback('Nothing to ship. The client is writing.', C_DARK); return; }
             card.taken = true;
             busy = { kind: 'map', t: MAP_WORK_MS, T: MAP_WORK_MS };
         }
 
         function hold() {
-            if (!card) { showFeedback('Nothing to hold. The client is writing.', C_DARK); return; }
             if (busy) { stillBusy(); return; }
+            if (!card) { showFeedback('Nothing to hold. The client is writing.', C_DARK); return; }
             if (batch.length >= MAX_BATCH) { showFeedback('The batch is full. Release it, or ship this one.', C_LIT); return; }
             card.taken = true;
             busy = { kind: 'hold', t: HOLD_MS, T: HOLD_MS };
         }
 
         function release() {
-            if (!batch.length) { showFeedback('Nothing in the batch.', C_DARK); return; }
             if (busy) { stillBusy(); return; }
+            if (!batch.length) { showFeedback('Nothing in the batch.', C_DARK); return; }
             const T = 2600 + 400 * batch.length;
             busy = { kind: 'release', t: T, T: T };
         }
@@ -712,10 +713,16 @@
                     ctx.fillText('?', r.x + TILE_W - 5, r.y + 13);
                 }
                 if (s.note) {
+                    // a long note (CARRIAGEWAYS) stops at the tile edge instead of running into the next tile
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.rect(r.x, r.y, TILE_W, TILE_H);
+                    ctx.clip();
                     ctx.fillStyle = C_BLUE_TEXT;
                     ctx.textAlign = 'left';
                     fitText(s.note, TILE_W - 8, 8);
                     ctx.fillText(s.note, r.x + 5, r.y + 29);
+                    ctx.restore();
                     ctx.fillStyle = C_BLUE;
                     ctx.fillRect(r.x + 5, r.y + 33, (TILE_W - 10) * clamp(s.noteT / MAP_MS, 0, 1), 2);
                 }
@@ -864,10 +871,15 @@
                 ctx.strokeRect(x + 0.5, TRAY_Y + 0.5, CHIP_W - 1, CHIP_H - 1);
                 const label = isStale ? 'stale' : chipLabel(item.def);
                 fitText(label, CHIP_W - 6, 7.5);
+                ctx.save();
+                ctx.beginPath();
+                ctx.rect(x, TRAY_Y, CHIP_W, CHIP_H);
+                ctx.clip();
                 ctx.fillStyle = isStale ? C_DARK : C_BLUE_TEXT;
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
                 ctx.fillText(label, x + CHIP_W / 2, TRAY_Y + CHIP_H / 2);
+                ctx.restore();
                 ctx.textBaseline = 'alphabetic';
                 if (!isStale) {
                     ctx.fillStyle = C_BLUE;
@@ -961,6 +973,7 @@
             busy = null;
             batch = [];
             nextCardIn = FIRST_CARD_MS;
+            deckEmpty = false;
             dizziness = 0;
             maxDizzy = 0;
             drawnTilt = 0;
@@ -983,6 +996,7 @@
             changesSinceTurn = 0;
             shakeTimer = 0;
             feedbackText = '';
+            feedbackColor = '';
             feedbackTimer = 0;
             lastTick = 0;
 
@@ -1017,7 +1031,7 @@
             if (falls === 0 && matured >= 6 && mappedShare() >= 0.6) {
                 return { label: 'THE OTHER WAY', msg: 'Nobody fell and the product matured ' + times(matured) + '. Every change came with where it went.' };
             }
-            if (matured <= 4 && stale + heldAtEnd >= 3) {
+            if (falls === 0 && matured <= 4 && stale + heldAtEnd >= 3) {
                 return { label: 'SIX MONTHS', msg: 'Nobody had to fall, and nobody got what they asked for in time. ' + plural(stale, 'request') + ' went stale in the batch, ' + heldAtEnd + (heldAtEnd === 1 ? ' was' : ' were') + ' still in it.' };
             }
             if (falls >= 2) {
@@ -1027,7 +1041,7 @@
                 return { label: 'NEVER TURNED', msg: 'Somebody fell, and you never turned the other way. The dizziness settles on its own, slowly, and you did not wait for it.' };
             }
             if (shippedTotal() >= 4 && atOnce >= 0.6 * shippedTotal()) {
-                return { label: 'ON THE FLY', msg: 'You changed the screen on the fly ' + times(atOnce) + '. It held, more or less, because you turned the other way ' + times(turns) + '.' };
+                return { label: 'ON THE FLY', msg: 'You changed the screen on the fly ' + times(atOnce) + '. ' + (turns ? 'It held, more or less, because you turned the other way ' + times(turns) + '.' : 'It held, more or less, and you never turned the other way.') };
             }
             if (matured <= 3) {
                 return { label: 'NOTHING MOVED', msg: 'You kept them steady by shipping almost nothing. It is not a contingency plan if nothing changes.' };
@@ -1049,11 +1063,12 @@
             ctx.fillStyle = 'rgba(0, 0, 0, 0.92)';
             ctx.fillRect(0, 0, W, H);
 
+            const title = won ? (deckEmpty ? 'NOTHING LEFT TO CHANGE' : 'THE SESSION IS OVER') : 'THREE GONE';
             ctx.fillStyle = C_TEXT;
-            ctx.font = 'bold 20px Arial';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'alphabetic';
-            ctx.fillText(won ? 'THE SESSION IS OVER' : 'THREE GONE', W / 2, 62);
+            fitText(title, W - 16, 20, 'bold ');
+            ctx.fillText(title, W / 2, 62);
 
             ctx.font = '15px Arial';
             ctx.fillText('Matured: ' + matured + ' of ' + dealt + ' asked', W / 2, 90);
@@ -1124,8 +1139,8 @@
             ctx.textBaseline = 'alphabetic';
             ctx.fillText('Where Did It Go', W / 2, 52);
 
-            ctx.font = '11px Arial';
             ctx.fillStyle = '#aaa';
+            fitText('Six controls they have learnt. Then the client\'s feedback.', W - 12, 11);
             ctx.fillText('Six controls they have learnt. Then the client\'s feedback.', W / 2, 76);
 
             const legend = [
