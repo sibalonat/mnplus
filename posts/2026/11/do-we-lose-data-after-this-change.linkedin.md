@@ -13,7 +13,7 @@ I was in a room with the people who would use a new feature, at a client that ru
 
 They needed a contingency plan, and not for the data. For their understanding: years of learning that screen, which they now had to map by themselves to the new one. Nobody had planned for that. I had planned the feature.
 
-𝐓𝐡𝐞 𝐝𝐚𝐭𝐚-loss 𝐰𝐚𝐬 𝐬𝐦𝐚𝐥𝐥. 𝐓𝐡𝐞𝐢𝐫 𝐮𝐧𝐝𝐞𝐫𝐬𝐭𝐚𝐧𝐝𝐢𝐧𝐠 𝐰𝐚𝐬 𝐧𝐨𝐭. 𝐓𝐡𝐞 𝐟𝐫𝐢𝐜𝐭𝐢𝐨𝐧 𝐢𝐬 𝐧𝐨𝐭 𝐢𝐧 𝐭𝐡𝐞 𝐜𝐨𝐝𝐞.
+𝐓𝐡𝐞 𝐝𝐚𝐭𝐚 𝐥𝐨𝐬𝐬 𝐰𝐚𝐬 𝐬𝐦𝐚𝐥𝐥. 𝐓𝐡𝐞𝐢𝐫 𝐮𝐧𝐝𝐞𝐫𝐬𝐭𝐚𝐧𝐝𝐢𝐧𝐠 𝐰𝐚𝐬 𝐧𝐨𝐭. 𝐓𝐡𝐞 𝐟𝐫𝐢𝐜𝐭𝐢𝐨𝐧 𝐢𝐬 𝐧𝐨𝐭 𝐢𝐧 𝐭𝐡𝐞 𝐜𝐨𝐝𝐞.
 
 We deploy almost every week now. Nobody gets asked that question anymore. A column, a name, the place where a button was, gone the next day. The user's understanding stays in his head, pointing at a place on the screen where nothing is.
 
