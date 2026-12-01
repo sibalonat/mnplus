@@ -1,6 +1,15 @@
 {
     "posts": [
         {
+            "title": "When It Rings for Me",
+            "filename": "when-it-rings-for-me.md",
+            "date": "2026-12-02",
+            "author": "Marin Nikolli",
+            "category": "reflections",
+            "excerpt": "Many terminals open at the end of the year and a terminal that now rings when the AI needs a decision, two hours for the AI against two and a half days of guided tests, more than a week of guardrails and a last day where I could not understand the risks of my own feature; a monthly talk about clients who want solutions adapted to them, and the habit of asking the AI whether a change touches ISO 27001 — on the unease that comes after the enthusiasm, a client's way of working as something a change for another client can break, and why human oversight starts after the ring: reading the risk before saying yes.",
+            "image": "assets/default-share-image.png"
+        },
+        {
             "title": "The Door Left Half Open",
             "filename": "the-door-left-half-open.md",
             "date": "2026-11-18",
